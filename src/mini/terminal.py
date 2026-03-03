@@ -80,9 +80,6 @@ def editor_read_key() -> int:
             byte_1 = chr(seq1[0])
             if "0" <= byte_1 <= "9":  # '0' <= byte_1 <= '9'
                 seq2 = read_bytes()
-                ready, _, _ = select.select([STDIN_FILENO], [], [], 0.05)
-                if not ready:
-                    return ESC_BYTE
                 if seq2[0] == ord("~"):
                     match byte_1:
                         case "1":
