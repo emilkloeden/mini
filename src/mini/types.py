@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
 Termios = list[Any]
@@ -10,6 +10,7 @@ class EditorRow:
     chars: str
     render_size: int
     render: str
+    hl: list[int] = field(default_factory=list)
 
 
 @dataclass

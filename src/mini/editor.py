@@ -14,6 +14,7 @@ from mini.ansi import (
 )
 from mini.append_buffer import AppendBuffer
 from mini.config import EDITOR_NAME, EDITOR_VERSION, QUIT_TIMES, TAB_STOP
+from mini.highlight import HL_COLORS, update_syntax
 from mini.ansi import iscntrl
 from mini.terminal import editor_read_key, reset_screen, die
 from mini.types import EditorConfig, EditorRow
@@ -43,6 +44,7 @@ def editor_row_rx_to_cx(row: EditorRow, rx: int) -> int:
 
 
 def editor_refresh_screen(E: EditorConfig):
+    update_syntax(E)
     editor_scroll(E)
 
     ab = AppendBuffer()
@@ -317,12 +319,23 @@ def editor_draw_rows(E: EditorConfig, ab: AppendBuffer):
                     length = 0
                 if length > E.screen_cols:
                     length = E.screen_cols
-                content = E.rows[file_row].render[E.col_offset : E.col_offset + length]
+                row = E.rows[file_row]
+                visible = row.render[E.col_offset : E.col_offset + length]
                 if file_row == 0:
                     logging.debug(
-                        f"draw_rows row0: render_size={E.rows[file_row].render_size} {length=} {content=}"
+                        f"draw_rows row0: render_size={row.render_size} {length=} {visible=}"
                     )
-                ab.append(content)
+                if row.hl:
+                    hl_slice = row.hl[E.col_offset : E.col_offset + length]
+                    current_hl = -1
+                    for char, hl_type in zip(visible, hl_slice):
+                        if hl_type != current_hl:
+                            ab.append(HL_COLORS[hl_type])
+                            current_hl = hl_type
+                        ab.append(char)
+                    ab.append("\x1b[39m")
+                else:
+                    ab.append(visible)
         ab.append("\x1b[K")
         ab.append("\r\n")
 
