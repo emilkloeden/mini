@@ -29,7 +29,7 @@ def init_editor():
         num_rows=0,
         rows=[],
         file_name="",
-        status_msg="\0",
+        status_msg="",
         status_msg_time=0,
         dirty=0,
         quit_times=QUIT_TIMES,

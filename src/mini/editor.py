@@ -171,10 +171,10 @@ def editor_insert_newline(E: EditorConfig) -> None:
         editor_insert_row(E, E.cy, "")
     else:
         row = E.rows[E.cy]
-        editor_insert_row(E, E.cy + 1, row.chars[E.cx : row.size])
+        editor_insert_row(E, E.cy + 1, row.chars[E.cx:])
         row = E.rows[E.cy]
+        row.chars = row.chars[:E.cx]
         row.size = E.cx
-        row.chars += "\0"
         editor_update_row(row)
     E.cy += 1
     E.cx = 0
@@ -209,7 +209,7 @@ def editor_row_insert_char(E: EditorConfig, row_num: int, col_num: int, key: int
 
 
 def editor_row_append_string(E: EditorConfig, row: EditorRow, s: str) -> None:
-    row.chars = row.chars[row.size] + s + "\0"
+    row.chars = row.chars + s
     row.size += len(s)
     editor_update_row(row)
     E.dirty += 1
@@ -247,7 +247,6 @@ def editor_update_row(row: EditorRow):
         else:
             row.render += row.chars[j]
             idx += 1
-    row.render += "\0"
     row.render_size = idx
 
 
@@ -256,7 +255,7 @@ def editor_insert_row(E: EditorConfig, at: int, s: str) -> None:
         return
     s = s.strip("\r\n")
     length = len(s)
-    row = EditorRow(size=length, chars=s + "\0", render="", render_size=0)
+    row = EditorRow(size=length, chars=s, render="", render_size=0)
     E.rows.insert(at, row)
     editor_update_row(row)
     E.num_rows += 1
@@ -264,7 +263,7 @@ def editor_insert_row(E: EditorConfig, at: int, s: str) -> None:
 
 
 def editor_append_row(E: EditorConfig, s: str):
-    line = s.strip("\r\n") + "\0"
+    line = s.strip("\r\n")
     E.rows.append(EditorRow(chars=line, size=len(line), render="", render_size=0))
     editor_update_row(E.rows[E.num_rows])
     E.num_rows += 1
@@ -403,7 +402,7 @@ def editor_open(E: EditorConfig, filename: str) -> None:
 
 
 def editor_rows_to_string(E: EditorConfig) -> str:
-    return "\n".join([row.chars[: row.size] for row in E.rows])
+    return "\n".join([row.chars for row in E.rows])
 
 
 def editor_save(E: EditorConfig) -> None:
